@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickNote | Your Smart Notes</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2 class="logo">✦ QuickNote</h2>
+
+            <p class="menu-title">WORKSPACE</p>
+
+            <nav>
+                <a href="#" class="nav-item active">▤ All Notes</a>
+                <a href="#" class="nav-item">📌 Pinned</a>
+                <a href="#" class="nav-item">🗑 Trash</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <p>Made with ❤️</p>
+                <small>QuickNote v1.0</small>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>My Notes</h1>
+                    <p class="subtitle">Capture your thoughts, anytime.</p>
+                </div>
+
+                <button class="new-note-btn" id="newNoteBtn">
+                    + New Note
+                </button>
+            </header>
+
+            <!-- Search -->
+            <section class="search-section">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="🔍  Search your notes..."
+                >
+            </section>
+
+            <!-- Notes -->
+            <section class="notes-section">
+                <div class="section-heading">
+                    <h2>All Notes</h2>
+                    <span id="noteCount">0 Notes</span>
+                </div>
+
+                <div class="notes-grid" id="notesContainer">
+
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h3>No notes yet</h3>
+                        <p>Your thoughts deserve a place. Create your first note!</p>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+<!-- Note Editor Modal -->
+<div class="modal" id="noteModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Create New Note</h2>
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+
+        <input
+            type="text"
+            id="noteTitle"
+            placeholder="Enter note title..."
+        >
+
+        <textarea
+            id="noteContent"
+            placeholder="Write your thoughts here..."
+            rows="8"
+        ></textarea>
+
+        <div class="modal-actions">
+            <button class="cancel-btn" id="cancelNote">Cancel</button>
+            <button class="save-btn" id="saveNote">Save Note</button>
+        </div>
+
+    </div>
+
+</div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

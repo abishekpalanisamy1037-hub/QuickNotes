@@ -1,0 +1,148 @@
+body {
+    background: #0b0d17;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* Note Editor Modal */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #151a29;
+    border: 1px solid #343950;
+    width: 100%;
+    max-width: 550px;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    font-size: 22px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    background: #0b0d17;
+    color: white;
+    border: 1px solid #343950;
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    outline: none;
+}
+
+.modal-content textarea {
+    resize: vertical;
+    min-height: 160px;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+    border-color: #8055e9;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.cancel-btn,
+.save-btn {
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cancel-btn {
+    background: #292e42;
+    color: white;
+}
+
+.save-btn {
+    background: #8055e9;
+    color: white;
+}
+
+.save-btn:hover {
+    background: #9a76f5;
+}
+
+/* Saved Note Cards */
+
+.note-card {
+    background: #151a29;
+    border: 1px solid #292e42;
+    padding: 22px;
+    border-radius: 13px;
+    min-height: 170px;
+    transition: 0.3s;
+    overflow-wrap: anywhere;
+}
+
+.note-card:hover {
+    border-color: #8055e9;
+    transform: translateY(-4px);
+}
+
+.note-card h3 {
+    color: #c4b5fd;
+    margin-bottom: 14px;
+    font-size: 19px;
+}
+
+.note-card-content {
+    color: #b5bbcc;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+}
+
+.note-card small {
+    color: #777e94;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 12px 0 0 8px;
+}
+
+.delete-btn:hover {
+    background: #b02a37;
+}
