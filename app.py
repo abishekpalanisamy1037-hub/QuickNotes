@@ -1,32 +1,43 @@
 
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from flask import Flask, render_template, request, jsonify
-import sqlite3
 from datetime import datetime
 
 app = Flask(__name__)
 
+
 # Database connection
 def get_db_connection():
-    conn = sqlite3.connect("notes.db")
-    conn.row_factory = sqlite3.Row
-    return conn
+    database_url = os.environ.get("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured")
+
+    return psycopg2.connect(
+        database_url,
+        sslmode="require",
+        cursor_factory=RealDictCursor
+    )
 
 
 # Create database table
 def create_table():
     conn = get_db_connection()
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS notes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            content TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        )
-    """)
-
-    conn.commit()
-    conn.close()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS notes (
+                    id SERIAL PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+        conn.commit()
+    finally:
+        conn.close()
 
 
 # Home page
@@ -39,14 +50,13 @@ def home():
 @app.route("/api/notes", methods=["GET"])
 def get_notes():
     conn = get_db_connection()
-
-    notes = conn.execute(
-        "SELECT * FROM notes ORDER BY id DESC"
-    ).fetchall()
-
-    conn.close()
-
-    return jsonify([dict(note) for note in notes])
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT * FROM notes ORDER BY id DESC")
+            notes = cursor.fetchall()
+        return jsonify(notes)
+    finally:
+        conn.close()
 
 
 # POST: Save a new note
@@ -58,36 +68,33 @@ def save_note():
     content = data.get("content", "").strip()
 
     if not title or not content:
-        return jsonify({
-            "error": "Title and content are required"
-        }), 400
+        return jsonify({"error": "Title and content are required"}), 400
 
-    created_at = datetime.now().strftime(
-        "%d-%m-%Y %I:%M %p"
-    )
+    created_at = datetime.now().strftime("%d-%m-%Y %I:%M %p")
 
     conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO notes (title, content, created_at)
+                VALUES (%s, %s, %s)
+                RETURNING id
+            """, (title, content, created_at))
 
-    cursor = conn.execute(
-        """INSERT INTO notes
-        (title, content, created_at)
-        VALUES (?, ?, ?)""",
-        (title, content, created_at)
-    )
+            note_id = cursor.fetchone()["id"]
 
-    conn.commit()
-    note_id = cursor.lastrowid
-    conn.close()
+        conn.commit()
+        return jsonify({
+            "message": "Note saved successfully!",
+            "id": note_id
+        }), 201
+    finally:
+        conn.close()
 
-    return jsonify({
-        "message": "Note saved successfully!",
-        "id": note_id
-    }), 201
 
-# Update an existing note
+# PUT: Update an existing note
 @app.route("/api/notes/<int:note_id>", methods=["PUT"])
 def update_note(note_id):
-
     data = request.get_json(silent=True) or {}
 
     title = data.get("title", "").strip()
@@ -97,48 +104,55 @@ def update_note(note_id):
         return jsonify({"error": "Title and content are required"}), 400
 
     conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                UPDATE notes
+                SET title = %s, content = %s
+                WHERE id = %s
+            """, (title, content, note_id))
 
-    cursor = conn.execute(
-        "UPDATE notes SET title = ?, content = ? WHERE id = ?",
-        (title, content, note_id)
-    )
+            updated = cursor.rowcount
 
-    conn.commit()
-    conn.close()
+        conn.commit()
 
-    if cursor.rowcount == 0:
-        return jsonify({"error": "Note not found"}), 404
+        if updated == 0:
+            return jsonify({"error": "Note not found"}), 404
 
-    return jsonify({"message": "Note updated successfully!"})
+        return jsonify({"message": "Note updated successfully!"})
+    finally:
+        conn.close()
 
 
-# Delete an existing note
+# DELETE: Delete an existing note
 @app.route("/api/notes/<int:note_id>", methods=["DELETE"])
 def delete_note(note_id):
-
     conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM notes WHERE id = %s",
+                (note_id,)
+            )
+            deleted = cursor.rowcount
 
-    cursor = conn.execute(
-        "DELETE FROM notes WHERE id = ?",
-        (note_id,)
-    )
+        conn.commit()
 
-    conn.commit()
-    conn.close()
+        if deleted == 0:
+            return jsonify({"error": "Note not found"}), 404
 
-    if cursor.rowcount == 0:
-        return jsonify({"error": "Note not found"}), 404
+        return jsonify({"message": "Note deleted successfully!"})
+    finally:
+        conn.close()
 
-    return jsonify({
-        "message": "Note deleted successfully!"
-    }), 200
+
+# Initialize database when application starts
+create_table()
+
 
 if __name__ == "__main__":
-    create_table()
-    print("LIVE ROUTES:", app.url_map)
     app.run(
-        host="127.0.0.1",
-        port=5002,
-        debug=True,
-        use_reloader=False
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5002)),
+        debug=False
     )
